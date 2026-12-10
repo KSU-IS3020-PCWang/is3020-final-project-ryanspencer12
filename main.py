@@ -4,22 +4,17 @@ def load_inventory(file_name):
         with open(file_name, "r") as inv_file:
             header = inv_file.readline()
             for line in inv_file:
-                clean_line = line.strip()
-                if clean_line != "":
-                    parts = clean_line.split(",")
-                    try:
-                        item_dict = {
-                            "item": parts[0].strip(),
-                            "category": parts[1].strip(),
-                            "quantity": int(parts[2].strip()),
-                            "checked_out": int(parts[3].strip()),
-                            "reorder_level": int(parts[4].strip())
-                        }
-                        inventory.append(item_dict)
-                    except ValueError:
-                        print("Skipping row with invalid number format.")
+                parts = line.strip().split(",")
+                item_dict = {
+                    "item": parts[0],
+                    "category": parts[1],
+                    "quantity": int(parts[2]),
+                    "checked_out": int(parts[3]),
+                    "reorder_level": int(parts[4])
+                }
+                inventory.append(item_dict)
     except FileNotFoundError:
-        print("File not found. Starting with an empty inventory.")
+        print("File not found.")
     return inventory
 
 
@@ -39,10 +34,6 @@ def save_inventory(file_name, inventory):
 
 
 def display_inventory(inventory):
-    if len(inventory) == 0:
-        print("No inventory items to display.")
-        return
-
     for item_dict in inventory:
         print(
             f"Item: {item_dict['item']} | Category: {item_dict['category']} | "
@@ -51,66 +42,33 @@ def display_inventory(inventory):
         )
 
 
-def get_non_negative_int(prompt):
-    while True:
-        user_text = input(prompt).strip()
-        try:
-            value = int(user_text)
-            if value >= 0:
-                return value
-            else:
-                print("Please enter 0 or a positive whole number.")
-        except ValueError:
-            print("Please enter a valid whole number.")
-
-
 def add_inventory_item(inventory):
-    item_name = input("Enter item name: ").strip().lower()
+    item_name = input("Enter item name: ").strip()
     category = input("Enter category: ").strip()
-
-    if item_name == "" or category == "":
-        print("Item name and category cannot be blank.")
-        return
-
-    quantity = get_non_negative_int("Enter quantity in stock: ")
-    checked_out = get_non_negative_int("Enter checked out count: ")
-    reorder_level = get_non_negative_int("Enter reorder level: ")
-
-    for item_dict in inventory:
-        if item_dict["item"] == item_name:
-            item_dict["quantity"] = item_dict["quantity"] + quantity
-            item_dict["checked_out"] = item_dict["checked_out"] + checked_out
-            if reorder_level > item_dict["reorder_level"]:
-                item_dict["reorder_level"] = reorder_level
-            print("Existing item updated with new counts.")
-            return
-
-    new_item = {
-        "item": item_name,
-        "category": category,
-        "quantity": quantity,
-        "checked_out": checked_out,
-        "reorder_level": reorder_level
-    }
-    inventory.append(new_item)
-    print("Item added.")
+    try:
+        quantity = int(input("Enter quantity in stock: ").strip())
+        checked_out = int(input("Enter checked out count: ").strip())
+        reorder_level = int(input("Enter reorder level: ").strip())
+        new_item = {
+            "item": item_name,
+            "category": category,
+            "quantity": quantity,
+            "checked_out": checked_out,
+            "reorder_level": reorder_level
+        }
+        inventory.append(new_item)
+        print("Item added.")
+    except ValueError:
+        print("Please enter valid whole numbers for quantities.")
 
 
 def update_checkout_status(inventory):
-    if len(inventory) == 0:
-        print("Inventory is empty.")
-        return
-
-    item_name = input("Enter item name to update: ").strip().lower()
-    action = input("Type checkout or return: ").strip().lower()
-
-    if action != "checkout" and action != "return":
-        print("Invalid action. Please type checkout or return.")
-        return
-
-    amount = get_non_negative_int("Enter number of items: ")
-    if amount == 0:
-        print("Amount must be greater than 0.")
+    item_name = input("Enter item name to update: ").strip()
+    action = input("Type checkout or return: ").strip()
+    try:
+        amount = int(input("Enter number of items: ").strip())
+    except ValueError:
+        print("Please enter a valid number.")
         return
 
     found = False
@@ -131,6 +89,8 @@ def update_checkout_status(inventory):
                     print("Return updated.")
                 else:
                     print("Return amount is more than checked out.")
+            else:
+                print("Invalid action.")
 
     if not found:
         print("Item not found.")
@@ -142,10 +102,6 @@ def find_low_inventory(inventory):
         if item_dict["quantity"] < item_dict["reorder_level"]:
             low_items.append(item_dict)
             print(f"Low stock alert: {item_dict['item']} ({item_dict['quantity']} left)")
-
-    if len(low_items) == 0:
-        print("All items are at or above their reorder level.")
-
     return low_items
 
 
@@ -204,3 +160,4 @@ while choice != "7":
         print("Goodbye!")
     else:
         print("Invalid choice.")
+
